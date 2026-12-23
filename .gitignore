@@ -1,0 +1,6 @@
+# Listening page used to choose voice takes, not part of the game
+voice-check.html
+
+.claude/
+.DS_Store
+Thumbs.db
