@@ -31,7 +31,7 @@ You are Santa, and you brought a blaster. The Grinch wants all 20 presents in th
 | Look | Mouse | Right stick | Right stick | Left thumb, sideways |
 | Sprint | `Shift` | Click left stick | Click left stick | Push the left thumb further |
 | Jump | `Space` | A | ✕ | |
-| Fire | Left click | RT | R2 | Automatic: Santa aims at any minion on screen |
+| Fire | Left click | RT | R2 | Automatic when a minion is in the middle |
 | Peppermint ornament | Right click | LT | L2 | Ornament button |
 | Swap weapon | `1` `2` | Y | △ | |
 | Turn around | | | | U-turn button: turns to the nearest minion |
@@ -39,7 +39,7 @@ You are Santa, and you brought a blaster. The Grinch wants all 20 presents in th
 | Pause | `Esc` | Menu | Options | Pause button |
 | Mute | `M` | | | |
 
-On a phone or tablet, the left thumb does all the moving and Santa aims by himself. The menu has settings for two-thumb controls, auto-fire and turning speed.
+On a phone or tablet, the left thumb does everything: it walks, turns and aims. The menu has settings for two-thumb controls, auto-fire, turning speed and aim help.
 
 Controllers work by cable or Bluetooth. Press any button and the on-screen prompts switch over.
 
