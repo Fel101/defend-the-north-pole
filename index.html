@@ -3521,7 +3521,7 @@ function letGo() { for (const f of fingers.values()) if (f.b) $(f.b).classList.r
 function stepTouch(dt) {
   if (inp.mode !== 'touch' || game.state !== 'play') return; if (inp.ball && blaster.cool <= 0 && !blaster.left) shootBall(); if (inp.lob && !blaster.right) shootLob(); inp.ball = inp.lob = false; // even a tap shorter than one frame counts
   const [, reach, top] = TURNS[prefs.turn ?? 1], moved = hypot(inp.tx, inp.ty), hold = thumbTurn(); inp.pace = lerp(inp.pace, moved / max(dt, .004), .5); inp.rate = lerp(inp.rate, hold * top, 1 - exp(-dt * (hold ? 9 : 60)));
-  const slow = inp.spin > 0 ? 1 : aimHelp(dt, moved > .3 || hold || blaster.left || hypot(inp.x, inp.y) > .1, true, -Math.sign(hold)), k = reach * 2.5 / max(420, min(innerWidth, innerHeight) * 1.35) * (1 + min(1.1, inp.pace / 1560)); // quick flicks turn further than slow drags
+  const slow = inp.spin > 0 ? 1 : aimHelp(dt, moved > .3 || hold || blaster.left || inp.aim || hypot(inp.x, inp.y) > .1, true, -Math.sign(hold)), k = reach * 2.5 / max(420, min(innerWidth, innerHeight) * 1.35) * (1 + min(1.1, inp.pace / 1560)); // quick flicks turn further than slow drags
   const q = min(inp.spin, dt * PI / .26); inp.spin -= q; santa.yaw -= q + inp.rate * slow * dt; mouse.x += inp.rate * dt * 40;
   inp.aim = !prefs.manual && inp.spin <= 0 && onTarget(); if (inp.aim && !blaster.left && blaster.cool <= 0) shootBall();
   santa.yaw -= inp.tx * k * slow; santa.pitch = clamp(santa.pitch - inp.ty * k * slow * .85, -1.45, 1.45); mouse.x += inp.tx * 1.4; mouse.y += inp.ty * 1.4; inp.tx = inp.ty = 0;
