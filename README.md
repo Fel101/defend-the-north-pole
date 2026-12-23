@@ -8,6 +8,12 @@ You are Santa, and you brought a blaster. The Grinch wants all 20 presents in th
 
 > **Strong language.** The elves are foul-mouthed by default. For a family-friendly version, set **Elf language** to **nice** on the title screen.
 
+## Watch the video
+
+[![Watch on YouTube: I Made a Christmas Shooter Where the Elves Hate You](images/video.jpg)](https://www.youtube.com/watch?v=deu-o91JulE)
+
+A four-minute workplace safety video from the elves' union. The swearing is covered up in the video, but not in the game.
+
 ## What's in it
 
 - **Endless waves** of thieves, brawlers and slingers. Thieves can only take presents from the front of the vault, so guard it.
