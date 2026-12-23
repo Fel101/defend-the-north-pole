@@ -28,18 +28,18 @@ You are Santa, and you brought a blaster. The Grinch wants all 20 presents in th
 | | Keyboard and mouse | Xbox | PlayStation | Touch |
 |---|---|---|---|---|
 | Move | `W` `A` `S` `D` | Left stick | Left stick | Drag with left thumb |
-| Look | Mouse | Right stick | Right stick | Drag with right thumb, or hold it to one side to keep turning |
+| Look | Mouse | Right stick | Right stick | Left thumb, sideways |
 | Sprint | `Shift` | Click left stick | Click left stick | Push the left thumb further |
 | Jump | `Space` | A | ✕ | |
-| Fire | Left click | RT | R2 | Automatic on target, or hold the snowball button |
+| Fire | Left click | RT | R2 | Automatic: Santa aims at any minion on screen |
 | Peppermint ornament | Right click | LT | L2 | Ornament button |
 | Swap weapon | `1` `2` | Y | △ | |
-| Turn around | | | | U-turn button |
+| Turn around | | | | U-turn button: turns to the nearest minion |
 | Sleigh strike | `E` | X | □ | Sleigh button |
 | Pause | `Esc` | Menu | Options | Pause button |
 | Mute | `M` | | | |
 
-On a phone, the menu has settings for auto-fire and turning speed.
+On a phone or tablet, the left thumb does all the moving and Santa aims by himself. The menu has settings for two-thumb controls, auto-fire and turning speed.
 
 Controllers work by cable or Bluetooth. Press any button and the on-screen prompts switch over.
 

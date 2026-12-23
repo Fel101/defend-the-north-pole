@@ -94,6 +94,7 @@
   #cross .tick { stroke: #fff8e6; stroke-width: 2.4; stroke-linecap: round; }
   #cross .ring { fill: none; stroke: #fff8e6; stroke-width: 2; stroke-dasharray: 14 9.56; opacity: 0; }
   #cross.lob .ring { opacity: .95; } #cross.lob .tick { opacity: 0; }
+  #cross.lock .tick { stroke: var(--gold); }
   #cross .hit { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; }
   #cross .hit.kill { stroke: var(--gold); stroke-width: 3.8; }
 
@@ -183,6 +184,7 @@
   #tStick i { position: absolute; inset: 30px; border-radius: 50%; background: rgba(246, 240, 225, .5); }
   #tAim { position: absolute; width: 104px; height: 104px; margin: -52px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(246, 240, 225, .34); pointer-events: none; opacity: 0; transition: opacity .15s; } #tAim.on { opacity: 1; } #tAim i { position: absolute; inset: 36px; border-radius: 50%; background: rgba(246, 240, 225, .42); }
   #tAim::before, #tAim::after { content: ''; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid rgba(246, 240, 225, .5); border-width: 0 0 2.5px 2.5px; } #tAim::before { left: -16px; transform: rotate(45deg); } #tAim::after { right: -16px; transform: rotate(225deg); } #tAim.left::before, #tAim.right::after { border-color: var(--gold); } #tAim:is(.left, .right) { box-shadow: inset 0 0 0 3px var(--gold); }
+  body[data-thumbs="one"] #tStick::before, body[data-thumbs="one"] #tStick::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; margin-top: -7px; border: solid rgba(246, 240, 225, .7); border-width: 0 0 3px 3px; } body[data-thumbs="one"] #tStick::before { left: 13px; transform: rotate(45deg); } body[data-thumbs="one"] #tStick::after { right: 13px; transform: rotate(225deg); } body[data-thumbs="one"] #tStick.left::before, body[data-thumbs="one"] #tStick.right::after { border-color: var(--gold); }
   #tBack { width: 54px; height: 54px; right: calc(var(--edge) + 164px); bottom: calc(var(--edge) + 82px); }
   body[data-input="touch"] .br { display: none; } body[data-input="touch"] .bl { left: 50%; bottom: var(--edge); width: min(210px, 26vw); transform: translateX(-50%); } body[data-input="touch"] .chips { bottom: calc(var(--edge) + 58px); }
   body[data-input="touch"] .tr small { display: none; }
@@ -266,7 +268,7 @@
   <div class="tb" id="tLob" role="button" aria-label="Launch ornament"><svg viewBox="0 0 48 48"><circle cx="24" cy="29" r="14"/><path d="M20 15v-5h8v5M24 10V5M12 24c8 5 16 5 24 0M12 34c8 5 16 5 24 0"/></svg><small id="tLobN">5</small></div>
   <div class="tb" id="tJump" role="button" aria-label="Jump"><svg viewBox="0 0 48 48"><path d="M10 27l14-14 14 14M10 39l14-14 14 14"/></svg></div>
   <div class="tb" id="tSleigh" role="button" aria-label="Sleigh strike"><svg viewBox="0 0 48 48"><path d="M7 14h26l6 10H13zM11 14V9M9 32h28a5 5 0 0 0 5-5M15 24v8M32 24v8"/></svg></div>
-  <div class="tb" id="tBack" role="button" aria-label="Turn around"><svg viewBox="0 0 48 48"><path d="M34 40V21a11 11 0 0 0-22 0v13M4 26l8 9 8-9"/></svg></div>
+  <div class="tb" id="tBack" role="button" aria-label="Turn to the nearest minion"><svg viewBox="0 0 48 48"><path d="M34 40V21a11 11 0 0 0-22 0v13M4 26l8 9 8-9"/></svg></div>
   <div class="tb" id="tPause" role="button" aria-label="Pause"><svg viewBox="0 0 48 48"><path d="M17 11v26M31 11v26"/></svg></div>
 </div>
 <div id="turn"><svg viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="32" rx="3"/><path d="M6 30c1 7 6 12 13 13M19 43l-5-4M19 43l-5 3"/></svg><p>Turn your phone sideways to play</p></div>
@@ -276,7 +278,7 @@
   <p class="lead" id="sLead"></p>
   <div class="tally" id="sTally" hidden></div>
   <div class="acts"><button id="sGo"></button><button id="sAlt" class="quiet"></button><span class="best" id="sBest"></span></div>
-  <div class="opts"><button id="sTalk" class="quiet" type="button"></button><button id="sMute" class="quiet" type="button"></button><button id="sAuto" class="quiet thumbs" type="button"></button><button id="sTurn" class="quiet thumbs" type="button"></button></div>
+  <div class="opts"><button id="sTalk" class="quiet" type="button"></button><button id="sMute" class="quiet" type="button"></button><button id="sThumb" class="quiet thumbs" type="button"></button><button id="sAuto" class="quiet thumbs" type="button"></button><button id="sTurn" class="quiet thumbs" type="button"></button></div>
   <dl class="keys" id="sKeys"></dl>
   <p class="lowfps" id="sSlow"></p>
   <p class="credit" id="sCredit" hidden>AI character voices made with <a href="https://github.com/Fel101/fels-voice-lab" target="_blank" rel="noopener">Fel’s Voice Lab</a></p>
@@ -2827,11 +2829,14 @@ function strikeTest(a, b, pad, skip) { // first minion crossed by the segment
   for (const m of minions) { if (m.state === 'dying' || m === skip) continue; const s = m.size, p = m.pos; if (abs(p.x - a.x) > 6 + abs(b.x - a.x) || abs(p.z - a.z) > 6 + abs(b.z - a.z)) continue; const h = segHit(a, b, p.x + sin(m.yaw) * .1 * s, p.y + 1.17 * s, p.z + cos(m.yaw) * .1 * s, .27 * s + pad), c = segHit(a, b, p.x, p.y + .62 * s, p.z, .36 * s + pad), l = segHit(a, b, p.x, p.y + .25 * s, p.z, .24 * s + pad); if (h >= 0 && h < bt) { bt = h; best = m; head = true; } for (const q of [c, l]) if (q >= 0 && q < bt) { bt = q; best = m; head = false; } }
   return best && { m: best, t: bt, head };
 }
+/* Where the blaster points: straight ahead, or off to one side while it follows a minion for a one-thumb player. */
+const sightDir = out => inp.gx || inp.gy ? out.set(-sin(inp.gx) * cos(inp.gy), sin(inp.gy), -cos(inp.gx) * cos(inp.gy)).applyQuaternion(camera.quaternion) : camera.getWorldDirection(out);
 function aimPoint(out) { // whatever is under the crosshair, so shots leave the muzzle and still land there
-  camera.getWorldDirection(_r); _p.copy(camera.position); _q2.copy(_p).addScaledVector(_r, 90); const h = strikeTest(_p, _q2, .05); let far = h ? h.t * 90 : 90;
+  sightDir(_r); _p.copy(camera.position); _q2.copy(_p).addScaledVector(_r, 90); const h = strikeTest(_p, _q2, .05); let far = h ? h.t * 90 : 90;
   for (let d = .5; d < min(far, 66); d += 3) { _q2.copy(_p).addScaledVector(_r, d); _s2.copy(_q2).addScaledVector(_r, 3); const w = hitWorld(_q2, _s2, 0); if (w) { far = min(far, d + w.t * 3); break; } } return out.copy(_p).addScaledVector(_r, max(far, 2.5));
 }
-const muzzle = out => out.set(.17, -.14, -.95).applyQuaternion(camera.quaternion).add(camera.position);
+const muzzle = out => (inp.gx || inp.gy ? out.set(-.035, .052, -.29).applyAxisAngle(AXIS_X, inp.gy).applyAxisAngle(UP_Y, inp.gx).add(GRIP) : out.set(.17, -.14, -.95)).applyQuaternion(camera.quaternion).add(camera.position);
+const AXIS_X = V3(1, 0, 0), GRIP = V3(.205, -.192, -.66);
 const blaster = { mode: 0, cool: 0, lob: 0, charge: 5, refill: 0, kick: 0, kick2: 0, flash: 0, swap: 0, spread: 0, left: false, right: false, spin: 0, roll: 0, sx: 0, sy: 0, mint: 1 };
 let LOB_MAX = 5, LOB_REFILL = 3.2;
 function shootBall() {
@@ -2912,11 +2917,11 @@ const globe = new THREE.Group(), loaded = new THREE.Mesh(new THREE.SphereGeometr
 }
 let glowNear = 1;
 function poseGun(dt, t, mx, my) {
-  const b = blaster, k = 1 - exp(-dt * 11), v = hypot(santa.vel.x, santa.vel.z), walk = santa.air ? 0 : clamp(v / 5), run = !santa.air && v > 6.4 && !b.left && !b.right ? 1 : 0;
+  const b = blaster, k = 1 - exp(-dt * 11), v = hypot(santa.vel.x, santa.vel.z), walk = santa.air ? 0 : clamp(v / 5), run = !santa.air && v > 6.4 && !b.left && !b.right && !inp.prey ? 1 : 0;
   b.sx = lerp(b.sx, clamp(mx * -.0011, -.05, .05), k); b.sy = lerp(b.sy, clamp(my * .0011, -.045, .045), k); b.run = lerp(b.run || 0, run, 1 - exp(-dt * 8)); b.kick *= exp(-dt * 15); b.kick2 *= exp(-dt * 6.5); b.flash = max(0, b.flash - dt * 15); b.swap = max(0, b.swap - dt * 4.2); b.lift = lerp(b.lift || 0, clamp(santa.vy * .006, -.05, .035) * (santa.air ? 1 : 0), 1 - exp(-dt * 9)); b.lob2 = lerp(b.lob2 || 0, b.mode, 1 - exp(-dt * 9));
   const c = calm ? .3 : 1, bx = sin(santa.bob) * .011 * walk * c, by = -abs(cos(santa.bob)) * .011 * walk * c, idle = sin(t * 1.5) * .0025, sw = sin(b.swap * PI), dn = santa.down;
   gun.scale.setScalar(.9); gun.position.set(.205 + bx + b.sx - b.run * .035, -.192 + by + idle + b.sy - b.lift - santa.dip * .05 - sw * .09 - b.run * .035 + b.lob2 * .022 - dn * .3, -.66 + b.kick * .034 + b.kick2 * .085 + b.run * .05);
-  gun.rotation.set(.055 + b.kick * .035 + b.kick2 * .2 + b.sy * 1.3 - sw * .35 - b.run * .16 + b.lob2 * .035 - dn, .075 - b.sx * 1.6 + b.run * .42, bx * 1.4 - b.sx * 1.4 + b.run * .12 + b.lob2 * .1);
+  gun.rotation.set(.055 + b.kick * .035 + b.kick2 * .2 + b.sy * 1.3 - sw * .35 - b.run * .16 + b.lob2 * .035 - dn + inp.gy, .075 - b.sx * 1.6 + b.run * .42 + inp.gx - inp.turned, bx * 1.4 - b.sx * 1.4 + b.run * .12 + b.lob2 * .1);
   globe.rotation.y = lerp(globe.rotation.y, b.spin, 1 - exp(-dt * 14)); charm.rotation.set(sin(santa.bob * 2) * .3 * walk + b.kick * .7 + b.kick2 * 1.4, 0, b.sx * 9 + sin(santa.bob) * .3 * walk);
   if (b.lob <= .3 && b.charge >= 1) b.mint = min(1, b.mint + dt * 5); loaded.visible = b.mint > 0; loaded.position.z = lerp(-.29, -.388, b.mint); loaded.rotation.set(t * .4, t * .7, 0);
   const lobbing = b.kick2 > .5; flare.position.set(0, lobbing ? -.052 : .03, lobbing ? -.45 : -.66); flare.scale.setScalar((lobbing ? .42 : .24) * (.8 + .4 * b.flash)); flare.rotation.z = b.roll; flare.material.uniforms.uA.value = b.flash * (lobbing ? 1.5 : .85); flare.material.uniforms.uC.value.set(lobbing ? '#ffb062' : '#bfdcff'); gunFlash.position.set(.16, -.1, -1); gunFlash.color.set(lobbing ? '#ffb062' : '#cfe6ff'); gunFlash.intensity = b.flash * (lobbing ? 1.6 : .55);
@@ -3111,7 +3116,7 @@ function direct(dt) {
 function newGame() {
   for (const m of minions) m.load = []; minions.length = 0; bossRig.root.visible = false; shots.length = 0; pile.length = 0; for (const p of presents) toPile(p, true); keys.clear(); resetExtras();
   Object.assign(game, { state: 'play', phase: 'ready', timer: 2.6, wave: 1, score: 0, kills: 0, stolen: 0, rescued: 0, squads: [], time: 0 }); Object.assign(santa, { hp: 100, yaw: .62, pitch: -.03, vy: 0, air: false, down: 0, safe: 0, bob: 0, dip: 0 }); santa.pos.set(-5.4, 0, 14.2); santa.pos.y = floorY(-5.4, 14.2); santa.vel.set(0, 0, 0);
-  Object.assign(blaster, { mode: 0, cool: .25, lob: 0, charge: LOB_MAX, refill: 0, left: false, right: false, mint: 1 }); shake.k = 0; $('feed').textContent = ''; banner('Guard the presents', 'All 20 are stacked at the Toy Vault, right in front of you.', 2.5); play();
+  Object.assign(blaster, { mode: 0, cool: .25, lob: 0, charge: LOB_MAX, refill: 0, left: false, right: false, mint: 1 }); shake.k = 0; $('feed').textContent = ''; banner('Guard the presents', inp.mode === 'touch' && !prefs.two ? 'Left thumb: push up to walk, sideways to turn. Santa aims for you.' : 'All 20 are stacked at the Toy Vault, right in front of you.', 2.5); play();
 }
 function play() { game.state = 'play'; soundOn(); $('screen').hidden = true; $('hud').hidden = false; document.body.classList.add('playing'); weaponPass.enabled = true; nameKeys(); if (inp.mode === 'mouse') grabMouse(); else mouse.free = false; canvas.focus(); }
 function pauseGame() { if (game.state !== 'play') return; game.state = 'pause'; keys.clear(); hush(); letGo(); blaster.left = blaster.right = false; au.ctx?.suspend(); showScreen('pause'); }
@@ -3134,11 +3139,11 @@ function showScreen(kind) {
   }
   $('sBest').textContent = kind === 'menu' && best ? `Your best: ${num(best.score)} points, ${best.waves} ${best.waves === 1 ? 'wave' : 'waves'} survived` : ''; nameKeys(); nameOpts(); $('sGo').focus({ preventScroll: true });
 }
-function nameOpts() { $('sTalk').textContent = `Elf language: ${prefs.nice ? 'nice' : 'naughty'}`; $('sMute').textContent = `Sound: ${au.muted ? 'off' : 'on'}`; $('sAuto').textContent = `Auto-fire: ${prefs.manual ? 'off' : 'on'}`; $('sTurn').textContent = `Turning: ${TURNS[prefs.turn ?? 1][0]}`; }
+function nameOpts() { $('sTalk').textContent = `Elf language: ${prefs.nice ? 'nice' : 'naughty'}`; $('sMute').textContent = `Sound: ${au.muted ? 'off' : 'on'}`; $('sThumb').textContent = `Movement: ${prefs.two ? 'two thumbs' : 'one thumb'}`; $('sAuto').textContent = `Auto-fire: ${prefs.manual ? 'off' : 'on'}`; $('sTurn').textContent = `Turning: ${TURNS[prefs.turn ?? 1][0]}`; }
 const TURNS = [['slow', .75, 2.3], ['normal', 1.1, 3.5], ['fast', 1.5, 5]]; // name, how far a swipe turns, and radians a second while the thumb is held to one side
 $('sTalk').onclick = () => { prefs.nice = !prefs.nice; savePrefs(); nameOpts(); if (game.state !== 'pause') { soundOn(); hush(); speak(line('cheer')[1], { pitch: 1.8, rate: 1.2, who: floor(R() * 12) }); } };
 $('sMute').onclick = () => { setMute(!au.muted); nameOpts(); };
-$('sAuto').onclick = () => { prefs.manual = !prefs.manual; savePrefs(); nameOpts(); nameKeys(); }; $('sTurn').onclick = () => { prefs.turn = ((prefs.turn ?? 1) + 1) % TURNS.length; savePrefs(); nameOpts(); };
+$('sThumb').onclick = () => { prefs.two = !prefs.two; savePrefs(); nameOpts(); nameKeys(); }; $('sAuto').onclick = () => { prefs.manual = !prefs.manual; savePrefs(); nameOpts(); nameKeys(); }; $('sTurn').onclick = () => { prefs.turn = ((prefs.turn ?? 1) + 1) % TURNS.length; savePrefs(); nameOpts(); };
 $('sGo').onclick = () => { goWide(); if (game.state === 'pause') play(); else if (game.state === 'menu' && !prefs.seen) startIntro(); else newGame(); };
 $('sAlt').onclick = () => { if (game.state === 'pause') newGame(); else if (game.state === 'menu') { goWide(); startIntro(); } else toMenu(); };
 function toMenu() { for (const m of minions) m.load = []; minions.length = 0; bossRig.root.visible = false; pile.length = 0; shots.length = 0; for (const p of presents) toPile(p, true); resetExtras(); game.state = 'menu'; game.phase = ''; santa.down = 0; weaponPass.enabled = false; showScreen('menu'); }
@@ -3155,7 +3160,9 @@ function drawHud(dt) {
   put('hWave', String(g.wave)); put('hScore', num(g.score)); put('hRemain', String(TOTAL - g.stolen)); put('hStolen', String(g.stolen)); put('hHp', String(ceil(santa.hp))); wide('hpFill', santa.hp / santa.max); cls('hpBox', 'low', santa.hp <= santa.max * .3); drawRadar(uTime.value); put('tLobN', String(floor(b.charge))); cls('tSleigh', 'ready', g.sleigh >= SLEIGH_NEED); cls('hStolenBox', 'hot', g.stolen > 0);
   const n = minions.filter(m => m.state !== 'dying').length + g.squads.reduce((a, s) => a + s.who.length, 0); put('hLeft', g.phase === 'wave' ? `${n} ${n === 1 ? 'minion' : 'minions'} left` : 'All clear');
   const risk = presents.filter(p => p.by || p.state === 'ground').length, safe = TOTAL - g.stolen - risk, key = `${safe}/${risk}`; if (shown.pips !== key) { shown.pips = key; [...$('pips').children].forEach((e, i) => e.setAttribute('class', i < safe ? '' : i < safe + risk ? 'risk' : 'gone')); }
-  cls('gun0', 'on', !b.mode); cls('gun1', 'on', !!b.mode); cls('cross', 'lob', !!b.mode); const full = floor(b.charge); if (shown.shots !== full) { shown.shots = full; [...$('shots').children].forEach((e, i) => e.classList.toggle('full', i < full)); }
+  cls('gun0', 'on', !b.mode); cls('gun1', 'on', !!b.mode); cls('cross', 'lob', !!b.mode); cls('cross', 'lock', !!inp.prey);
+  const gx = inp.gx - inp.turned, py = innerHeight / 2 / Math.tan(viewFov * PI / 360), at_ = inp.gx || inp.gy ? `${(-Math.tan(gx) * py).toFixed(1)}px ${(-Math.tan(inp.gy) / cos(gx) * py).toFixed(1)}px` : ''; if (shown.at_ !== at_) { shown.at_ = at_; $('cross').style.translate = at_; }
+  const full = floor(b.charge); if (shown.shots !== full) { shown.shots = full; [...$('shots').children].forEach((e, i) => e.classList.toggle('full', i < full)); }
   const gap = Math.round((b.spread * 7 + hypot(santa.vel.x, santa.vel.z) * .35) * 2) / 2; if (shown.gap !== gap) { shown.gap = gap; [[0, -gap], [0, gap], [-gap, 0], [gap, 0]].forEach((v, i) => $('ticks').children[i].setAttribute('transform', `translate(${v})`)); }
   const boss = minions.find(m => m.type === 'boss' && m.state !== 'dying'); if (shown.boss !== !!boss) $('boss').hidden = !(shown.boss = !!boss); if (boss) wide('bossFill', max(0, boss.hp / boss.max));
   // markers point at presents on the move and presents waiting to be picked up
@@ -3441,17 +3448,18 @@ const SONY = /054c|sony|dualsense|dualshock|playstation|^wireless controller/i;
 const HELP = {
   mouse: [[['W', 'A', 'S', 'D'], 'Move, and look with the mouse'], [['Shift', 'Space'], 'Sprint and jump'], [['Left click'], 'Fire the chosen weapon. Hold for rapid snowballs'], [['Right click'], 'Launch an exploding peppermint ornament'], [['1', '2'], 'Choose snowballs or ornaments for left click'], [['E'], 'Call in the sleigh, once you have earned it'], [['Esc', 'M'], 'Pause and mute']],
   pad: [[['Left stick'], 'Move. Click it to sprint'], [['Right stick'], 'Look around'], [['RT'], 'Fire the chosen weapon. Hold for rapid snowballs'], [['LT'], 'Launch an exploding peppermint ornament'], [['A'], 'Jump'], [['X'], 'Call in the sleigh, once you have earned it'], [['Y'], 'Swap weapon'], [['Menu'], 'Pause']],
-  touch: [[['Left thumb'], 'Drag to move. Push further to sprint'], [['Right thumb'], 'Drag to look. Hold it to one side to keep turning'], [['Snowball'], 'Fires by itself on target. Hold it to fire any time'], [['U-turn'], 'Spin right round'], [['Ornament'], 'Launch an exploding peppermint ornament'], [['Sleigh'], 'Lights up once you have earned a sleigh strike']],
+  thumb: [[['Left thumb'], 'Up to walk, sideways to turn. Push further to sprint'], [['Aiming'], 'Santa shoots any minion on your screen'], [['U-turn'], 'Turn to the nearest minion out of view'], [['Ornament'], 'Launch an exploding peppermint ornament'], [['Sleigh'], 'Lights up once you have earned a sleigh strike'], [['Right side'], 'Drag to look around, if you want to']],
+  touch: [[['Left thumb'], 'Drag to move. Push further to sprint'], [['Right thumb'], 'Drag to look. Hold it to one side to keep turning'], [['Snowball'], 'Fires by itself on target. Hold it to fire any time'], [['U-turn'], 'Turn to the nearest minion out of view'], [['Ornament'], 'Launch an exploding peppermint ornament'], [['Sleigh'], 'Lights up once you have earned a sleigh strike']],
 };
 const PS = { RT: 'R2', LT: 'L2', A: '✕', X: '□', Y: '△', B: '○', Menu: 'Options', RB: 'R1' };
-const inp = { mode: hasMouse ? 'mouse' : 'touch', sony: false, x: 0, y: 0, run: false, was: [], idx: -1, turn: 0, nav: 0, buzzT: 0, slow: 1, tx: 0, ty: 0, pace: 0, rate: 0, spin: 0, aim: false };
+const inp = { mode: hasMouse ? 'mouse' : 'touch', sony: false, x: 0, y: 0, run: false, was: [], idx: -1, turn: 0, nav: 0, buzzT: 0, slow: 1, tx: 0, ty: 0, pace: 0, rate: 0, spin: 0, aim: false, steer: 0, calm: 0, hand: 0, prey: null, gx: 0, gy: 0, turned: 0 };
 const btn = b => inp.sony ? PS[b] || b : b;
 function nameKeys() { // every prompt on screen follows whatever is in the player's hands
   const m = inp.mode, k = (id, a, b) => { $(id).querySelector('kbd').textContent = m === 'pad' ? btn(b) : a; }; document.body.dataset.input = m; k('gun0', '1', blaster.mode ? 'Y' : 'RT'); k('gun1', '2', 'LT'); k('gun2', 'E', 'X');
-  $('sKeys').innerHTML = HELP[m].map(([a, b]) => `<dt>${a.map(q => `<kbd>${m === 'pad' ? btn(q) : q}</kbd>`).join('')}</dt><dd>${m === 'touch' && prefs.manual && a[0] === 'Snowball' ? 'Hold to fire, and drag it to turn' : b}</dd>`).join('');
+  document.body.dataset.thumbs = prefs.two ? 'two' : 'one'; $('sKeys').innerHTML = HELP[m === 'touch' && !prefs.two ? 'thumb' : m].map(([a, b]) => `<dt>${a.map(q => `<kbd>${m === 'pad' ? btn(q) : q}</kbd>`).join('')}</dt><dd>${m === 'touch' && prefs.manual && a[0] === 'Snowball' ? 'Hold to fire, and drag it to turn' : m === 'touch' && prefs.manual && a[0] === 'Aiming' ? 'Santa aims for you. Hold the snowball button to fire' : b}</dd>`).join('');
   $('cardTip').textContent = m === 'pad' ? `Choose with the D-pad, take it with ${btn('A')}` : m === 'touch' ? 'Tap one' : 'Press 1, 2 or 3, or scroll and click'; $('skip').textContent = m === 'pad' ? `${btn('A')} to skip` : m === 'touch' ? 'Tap to skip' : 'Any key to skip';
 }
-function useInput(m) { if (inp.mode === m) return; inp.mode = m; inp.x = inp.y = 0; inp.run = false; if (m !== 'mouse') mouse.free = false; nameKeys(); }
+function useInput(m) { if (inp.mode === m) return; inp.mode = m; inp.x = inp.y = inp.steer = inp.gx = inp.gy = inp.turned = 0; inp.prey = null; inp.run = false; if (m !== 'mouse') mouse.free = false; nameKeys(); }
 
 /* ── aim help: thumbs are not mice, so the view slows over a target and leans towards it ── */
 function aimHelp(dt, active, strong, way = 0) {
@@ -3491,15 +3499,19 @@ function buzz(name, at) { // rumble on a controller, vibration on a phone
 
 /* ── touch: a thumbstick appears wherever the left thumb lands; the right side looks and fires ── */
 const fingers = new Map(), pad_ = $('touch');
-const press = (id, on) => { if (id === 'tFire') { blaster.left = on; inp.ball ||= on; } else if (id === 'tLob') { blaster.right = on; inp.lob ||= on; } else if (on && id === 'tJump') jumpAt = game.time; else if (on && id === 'tSleigh') callSleigh(); else if (!on && id === 'tBack') inp.spin = PI; else if (on && id === 'tSwap') { pickGun(1 - blaster.mode); } };
+const press = (id, on) => { if (id === 'tFire') { blaster.left = on; inp.ball ||= on; } else if (id === 'tLob') { blaster.right = on; inp.lob ||= on; } else if (on && id === 'tJump') jumpAt = game.time; else if (on && id === 'tSleigh') callSleigh(); else if (!on && id === 'tBack') { inp.spin = findSpin(); inp.calm = 0; } else if (on && id === 'tSwap') { pickGun(1 - blaster.mode); } };
 pad_.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse') return; e.preventDefault(); useInput('touch'); if (game.state === 'intro') { endIntro(); return; } if (game.state !== 'play') return; const card = game.pick && document.elementsFromPoint(e.clientX, e.clientY).map(q => q.closest('.card')).find(Boolean); if (card) { takeCard([...card.parentNode.children].indexOf(card)); return; }
   const b = e.target.closest('.tb'), f = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, ax: e.clientX, far: 0, b: b?.id || '' }; if (b?.id === 'tPause') { pauseGame(); return; } try { pad_.setPointerCapture(e.pointerId); } catch { /* already lifted */ }
-  if (!b && e.clientX < innerWidth * .42) { for (const q of fingers.values()) if (q.stick) return; f.stick = true; const s = $('tStick'); s.style.left = `${f.x0}px`; s.style.top = `${f.y0}px`; s.classList.add('on'); } else if (b) { b.classList.add('on'); press(b.id, true); } fingers.set(e.pointerId, f);
+  if (!b && e.clientX < innerWidth * (prefs.two ? .42 : .5)) { for (const q of fingers.values()) if (q.stick) return; f.stick = true; const s = $('tStick'); s.style.left = `${f.x0}px`; s.style.top = `${f.y0}px`; s.classList.add('on'); } else if (b) { b.classList.add('on'); press(b.id, true); } fingers.set(e.pointerId, f);
 });
 pad_.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId); if (!f || game.state !== 'play') return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
-  if (f.stick) { const r = 52, x = f.x - f.x0, y = f.y - f.y0, d = hypot(x, y), k = d > r ? r / d : 1; [inp.x, inp.y] = curve(x * k / r, y * k / r, .12, .9); inp.run = d > r * 1.35; $('tStick').classList.toggle('run', inp.run); $('tStick').firstElementChild.style.transform = `translate(${x * k}px,${y * k}px)`; return; }
+  if (f.stick) {
+    const r = 52, st = $('tStick'); let x = f.x - f.x0, y = f.y - f.y0, d = hypot(x, y); const ox = x - (prefs.two ? x * min(1, 82 / d) : clamp(x, -60, 60)), oy = y - (prefs.two ? y * min(1, 82 / d) : clamp(y, -82, 82)); if (d && (ox || oy)) { f.x0 += ox; f.y0 += oy; x -= ox; y -= oy; d = hypot(x, y); st.style.left = `${f.x0}px`; st.style.top = `${f.y0}px`; } // the ring follows a long push, so turning back is never far
+    const k = d > r ? r / d : 1; inp.run = d > r * 1.35; if (prefs.two) [inp.x, inp.y] = curve(x * k / r, y * k / r, .12, .9); else { const a = clamp(x / r, -1, 1), b = clamp(y / r, -1, 1), dead = .21 + .1 * abs(b); inp.x = 0; inp.steer = Math.sign(a) * clamp((abs(a) - dead) / (1 - dead)) ** 1.35; inp.y = Math.sign(b) * clamp((abs(b) - .24) / .5); inp.run &&= b < -.7; }
+    st.classList.toggle('run', inp.run); st.classList.toggle('left', inp.steer < 0); st.classList.toggle('right', inp.steer > 0); st.firstElementChild.style.transform = `translate(${x * k}px,${y * k}px)`; return;
+  }
   inp.tx += dx; inp.ty += dy; f.far = max(f.far, hypot(f.x - f.x0, f.y - f.y0));
   const off = f.x - f.ax; if (off * dx < 0) { f.ax -= dx * 1.5; if ((f.x - f.ax) * off < 0) f.ax = f.x; } else if (abs(off) > 96) f.ax = f.x - Math.sign(off) * 96; // easing back a little stops the turn at once
 });
@@ -3510,21 +3522,37 @@ function thumbTurn() {
 }
 /* Would a snowball fired now meet a minion, with no elf in the way? Works on upright shapes, aimed where a running minion is about to be. */
 function onTarget() {
-  if (game.pick || santa.down > 0) return false; camera.getWorldDirection(_r); const o = camera.position, flat = hypot(_r.x, _r.z) || 1e-6; let near = 1e9;
+  if (game.pick || santa.down > 0) return false; sightDir(_r); const o = camera.position, flat = hypot(_r.x, _r.z) || 1e-6; let near = 1e9;
   const meets = (x, y, z, wide, tall) => { const dx = x - o.x, dz = z - o.z, along = (dx * _r.x + dz * _r.z) / flat, h = o.y + _r.y / flat * along - y; return along > 0 && abs(dx * _r.z - dz * _r.x) / flat < wide && h > -.05 && h < tall ? along : 1e9; };
   for (const m of minions) { if (m.state === 'dying' || !m.see) continue; const t = m.pos.distanceTo(o) / 68, d = meets(m.pos.x + m.vel.x * t, m.pos.y, m.pos.z + m.vel.z * t, .35 * m.size + .04, 1.42 * m.size); if (d < 40) near = min(near, d); }
   return near < 1e9 && !ELVES.some(({ root: { position: p, scale } }) => meets(p.x, p.y - .15, p.z, .25 * scale.x + .24, 1.6 * scale.x + .3) < near + .8);
 }
-const lift_ = e => { const f = fingers.get(e.pointerId); if (!f) return; fingers.delete(e.pointerId); if (f.stick) dropStick(); else if (f.b) { $(f.b).classList.remove('on'); if (f.b !== 'tBack' || (f.far < 14 && e.type === 'pointerup')) press(f.b, false); } }, dropStick = () => { inp.x = inp.y = 0; inp.run = false; $('tStick').classList.remove('on', 'run'); $('tStick').firstElementChild.style.transform = ''; };
+const lift_ = e => { const f = fingers.get(e.pointerId); if (!f) return; fingers.delete(e.pointerId); if (f.stick) dropStick(); else if (f.b) { $(f.b).classList.remove('on'); if (f.b !== 'tBack' || (f.far < 14 && e.type === 'pointerup')) press(f.b, false); } }, dropStick = () => { inp.x = inp.y = inp.steer = 0; inp.run = false; $('tStick').classList.remove('on', 'run', 'left', 'right'); $('tStick').firstElementChild.style.transform = ''; };
 for (const k of ['pointerup', 'pointercancel']) pad_.addEventListener(k, lift_); pad_.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); addEventListener('gesturestart', e => e.preventDefault());
-function letGo() { for (const f of fingers.values()) if (f.b) $(f.b).classList.remove('on'); fingers.clear(); dropStick(); inp.tx = inp.ty = inp.pace = inp.rate = inp.spin = 0; inp.aim = false; $('tAim').classList.remove('on', 'left', 'right'); blaster.left = blaster.right = false; }
+function letGo() { for (const f of fingers.values()) if (f.b) $(f.b).classList.remove('on'); fingers.clear(); dropStick(); inp.tx = inp.ty = inp.pace = inp.rate = inp.spin = inp.calm = inp.hand = inp.gx = inp.gy = inp.turned = 0; inp.aim = false; inp.prey = null; $('tAim').classList.remove('on', 'left', 'right'); blaster.left = blaster.right = false; }
+/* Playing with one thumb: the blaster swings to a minion on screen by itself, so the thumb only has to steer. The view follows gently when the player is standing still, and barely while walking, so nobody gets dragged about. */
+const bearing = m => { const a = atan2(santa.pos.x - m.pos.x, santa.pos.z - m.pos.z) - santa.yaw; return atan2(sin(a), cos(a)); }, _inv = new THREE.Quaternion();
+const elfBetween = (m, d) => { const o = santa.pos, x = (m.pos.x - o.x) / d, z = (m.pos.z - o.z) / d; return ELVES.some(({ root: { position: p } }) => { const dx = p.x - o.x, dz = p.z - o.z, along = dx * x + dz * z; return along > 0 && along < d + .8 && abs(dx * z - dz * x) < .55; }); };
+function sightsOn(dt) {
+  const edge = atan2(Math.tan(viewFov * PI / 360) * innerWidth / innerHeight, 1); let best = null, low = 1e9;
+  for (const m of minions) { if (m.state === 'dying' || !m.see) continue; const d = max(.1, m.pos.distanceTo(santa.pos)), e = abs(bearing(m)); if (d > 40 || e > edge * (m === inp.prey ? 1 : .92)) continue; const q = d * (1 + .5 * e) * (m === inp.prey ? .65 : 1) * (m.load?.length || (m.state === 'hunt' && d < 10) ? .7 : 1) * (elfBetween(m, d) ? 4 : 1); if (q < low) { low = q; best = m; } }
+  inp.prey = best; inp.gx -= inp.turned; const ease_ = r => 1 - exp(-dt * r); if (!best || santa.down > 0 || game.pick) { inp.prey = null; inp.gx = abs(inp.gx) < .002 ? 0 : lerp(inp.gx, 0, ease_(8)); inp.gy = abs(inp.gy) < .002 ? 0 : lerp(inp.gy, 0, ease_(8)); if (inp.hand <= 0) santa.pitch = lerp(santa.pitch, -.03, ease_(2.5)); return; }
+  const t = _s.copy(best.pos).setY(best.pos.y + .72 * best.size).addScaledVector(best.vel, best.pos.distanceTo(camera.position) / 68).sub(camera.position), up = atan2(t.y, hypot(t.x, t.z)), e = bearing(best); t.applyQuaternion(_inv.copy(camera.quaternion).invert());
+  inp.gx += clamp((atan2(-t.x, -t.z) - inp.gx) * ease_(18), -8 * dt, 8 * dt); inp.gy += clamp((atan2(t.y, hypot(t.x, t.z)) - inp.gy) * ease_(18), -8 * dt, 8 * dt);
+  if (inp.hand > 0) return; santa.pitch = lerp(santa.pitch, clamp(up, -.5, .5), ease_(4)); if (inp.steer || inp.calm > 0) return;
+  if (inp.y < -.1) { if (abs(e) < .35) santa.yaw += clamp(e * ease_(3), -.9 * dt, .9 * dt); } else if (abs(e) > .08) santa.yaw += clamp(e * ease_(3), -1.6 * dt, 1.6 * dt);
+}
+/* The turn button: to the nearest minion out of view, or right round if there is none. */
+function findSpin() { let near = 1e9, to = PI; for (const m of minions) { const d = m.pos.distanceTo(santa.pos), e = bearing(m); if (m.state !== 'dying' && abs(e) > (prefs.two ? .5 : .85) && d < near) { near = d; to = -e; } } return to; }
 function stepTouch(dt) {
   if (inp.mode !== 'touch' || game.state !== 'play') return; if (inp.ball && blaster.cool <= 0 && !blaster.left) shootBall(); if (inp.lob && !blaster.right) shootLob(); inp.ball = inp.lob = false; // even a tap shorter than one frame counts
-  const [, reach, top] = TURNS[prefs.turn ?? 1], moved = hypot(inp.tx, inp.ty), hold = thumbTurn(); inp.pace = lerp(inp.pace, moved / max(dt, .004), .5); inp.rate = lerp(inp.rate, hold * top, 1 - exp(-dt * (hold ? 9 : 60)));
-  const slow = inp.spin > 0 ? 1 : aimHelp(dt, moved > .3 || hold || blaster.left || inp.aim || hypot(inp.x, inp.y) > .1, true, -Math.sign(hold)), k = reach * 2.5 / max(420, min(innerWidth, innerHeight) * 1.35) * (1 + min(1.1, inp.pace / 1560)); // quick flicks turn further than slow drags
-  const q = min(inp.spin, dt * PI / .26); inp.spin -= q; santa.yaw -= q + inp.rate * slow * dt; mouse.x += inp.rate * dt * 40;
-  inp.aim = !prefs.manual && inp.spin <= 0 && onTarget(); if (inp.aim && !blaster.left && blaster.cool <= 0) shootBall();
-  santa.yaw -= inp.tx * k * slow; santa.pitch = clamp(santa.pitch - inp.ty * k * slow * .85, -1.45, 1.45); mouse.x += inp.tx * 1.4; mouse.y += inp.ty * 1.4; inp.tx = inp.ty = 0;
+  const [, reach, top] = TURNS[prefs.turn ?? 1], moved = hypot(inp.tx, inp.ty), push = thumbTurn(), hold = clamp(push + inp.steer, -1, 1), yaw = santa.yaw; inp.pace = lerp(inp.pace, moved / max(dt, .004), .5); inp.rate = lerp(inp.rate, hold * top, 1 - exp(-dt * (hold * inp.rate >= 0 && abs(hold * top) > abs(inp.rate) ? 9 : 60))); // builds up gently, eases off and reverses at once
+  inp.hand = moved > .3 || push ? .8 : inp.hand - dt; inp.calm = inp.steer ? .8 : inp.calm - dt;
+  if (!prefs.two) sightsOn(dt); else if (inp.gx || inp.gy || inp.prey) { inp.gx = inp.gy = inp.turned = 0; inp.prey = null; }
+  const slow = inp.spin || !prefs.two ? 1 : aimHelp(dt, moved > .3 || hold || blaster.left || inp.aim || hypot(inp.x, inp.y) > .1, true, -Math.sign(hold)), k = reach * 2.5 / max(420, min(innerWidth, innerHeight) * 1.35) * (1 + min(1.1, inp.pace / 1560)); // quick flicks turn further than slow drags
+  const q = clamp(inp.spin, -dt * PI / .26, dt * PI / .26); inp.spin -= q; santa.yaw -= q + inp.rate * slow * dt; mouse.x += (yaw - santa.yaw) * 12;
+  inp.aim = !prefs.manual && !inp.spin && onTarget(); if (inp.aim && !blaster.left && blaster.cool <= 0) shootBall();
+  santa.yaw -= inp.tx * k * slow; santa.pitch = clamp(santa.pitch - inp.ty * k * slow * .85, -1.45, 1.45); mouse.x += inp.tx * 1.4; mouse.y += inp.ty * 1.4; inp.tx = inp.ty = 0; inp.turned = prefs.two ? 0 : santa.yaw - yaw;
 }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') useInput('touch'); wakeAudio(); }, true); addEventListener('keydown', () => { useInput('mouse'); wakeAudio(); }, true); addEventListener('mousemove', e => { if (inp.mode === 'pad' && hypot(e.movementX, e.movementY) > 12) useInput('mouse'); });
 function wakeAudio() { if (au.ctx?.state === 'suspended' && game.state !== 'pause') au.ctx.resume(); }
@@ -3606,7 +3634,7 @@ $('stage').textContent = 'Loading the blaster'; // compile shaders in parallel b
 const tc = performance.now(); resetExtras(); team.visible = streaks.visible = true; for (const k in mods) for (const g of mods[k]) g.visible = true; goldSnow.visible = true; for (const q of treats) q.g.visible = true; bossRig.root.visible = weaponPass.enabled = true; // draw everything once now, so nothing has to compile mid-fight
 renderer.setRenderTarget(composer.renderTarget1); await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(weaponScene, weaponCam)]); renderer.setRenderTarget(null); composer.render(0); weaponPass.enabled = false; bossRig.root.visible = team.visible = streaks.visible = false; for (const q of treats) q.g.visible = false; fitPerks();
 showScreen('menu'); $('fill').style.width = '100%'; $('load').classList.add('done'); setTimeout(() => $('load').remove(), 1000);
-window.VILLAGE = { thumbTurn, onTarget, fingers, atFront, deckGap, toDeck, pack, talking, recorded, playTake, GPU, noGpu, noteSpeed, lag, perks, PERKS, fitPerks, openCards, takeCard, moveCard, storm, inp, talk, prefs, LINES, speak, line, shoutNear, grinchVoice, startIntro, endIntro, intro, SCENES, toMenu, drawRadar, blastR: burst, mods, shafts, bloom, FIX, PARTS, TRI, broken, debris, falling, tipping, treats, coals, pines, deer, hitWorld, hitElf, blastWorld, dropTreat, callSleigh, chargeSleigh, mend, mendAll, flight, strikeProp, build: [...steps.map(s => [s[0], s[2]]), ['Compiling shaders', Math.round(performance.now() - tc)]], counts: { ...counts, fairyLights: bulbs.length }, scene, camera, renderer, composer, tick, solids, elves: ELVES, game, santa, minions, presents, pile, blaster, shots, keys, mouse, GATES, spawn, startWave, newGame, endGame, stepGame, wound, burst, au, SFX, floorY, pushOut, shut, pileField, cellAt }; // handy in the console
+window.VILLAGE = { thumbTurn, onTarget, fingers, sightsOn, findSpin, bearing, atFront, deckGap, toDeck, pack, talking, recorded, playTake, GPU, noGpu, noteSpeed, lag, perks, PERKS, fitPerks, openCards, takeCard, moveCard, storm, inp, talk, prefs, LINES, speak, line, shoutNear, grinchVoice, startIntro, endIntro, intro, SCENES, toMenu, drawRadar, blastR: burst, mods, shafts, bloom, FIX, PARTS, TRI, broken, debris, falling, tipping, treats, coals, pines, deer, hitWorld, hitElf, blastWorld, dropTreat, callSleigh, chargeSleigh, mend, mendAll, flight, strikeProp, build: [...steps.map(s => [s[0], s[2]]), ['Compiling shaders', Math.round(performance.now() - tc)]], counts: { ...counts, fairyLights: bulbs.length }, scene, camera, renderer, composer, tick, solids, elves: ELVES, game, santa, minions, presents, pile, blaster, shots, keys, mouse, GATES, spawn, startWave, newGame, endGame, stepGame, wound, burst, au, SFX, floorY, pushOut, shut, pileField, cellAt }; // handy in the console
 renderer.setAnimationLoop(tick);
 </script>
 </body>
